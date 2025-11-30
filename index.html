@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد الإيميلات الوهمية - نسخة Firebase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #1a73e8;
+        }
+
+        .controls {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .controls input, .controls button {
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        .controls button {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .controls button:hover {
+            background-color: #155ab6;
+        }
+
+        .email-list-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        #emailList {
+            list-style-type: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        #emailList li {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        #emailList li:hover {
+            background-color: #f8f9fa;
+        }
+
+        #emailList li .email-address {
+            font-family: monospace;
+            color: #555;
+        }
+
+        .copy-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+
+        .inbox-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .inbox-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1a73e8;
+        }
+
+        #inboxMessages {
+            list-style-type: none;
+        }
+
+        #inboxMessages li {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        #inboxMessages li strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        #inboxMessages li .message-body {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>مولد الإيميلات الوهمية - نسخة Firebase</h1>
+            <p>انسخ أي إيميل واستخدمه، ستظهر الرسائل هنا فوراً</p>
+        </header>
+
+        <section class="controls">
+            <input type="number" id="emailCount" placeholder="عدد الإيميلات" value="50" min="1" max="200">
+            <button onclick="generateEmails()">إنشاء إيميلات جديدة</button>
+        </section>
+
+        <section class="email-list-container">
+            <h2>قائمة الإيميلات المتاحة</h2>
+            <ul id="emailList"></ul>
+        </section>
+
+        <section class="inbox-container">
+            <div class="inbox-header" id="inboxHeader">صندوق الوارد</div>
+            <ul id="inboxMessages">
+                <li class="empty-state">اختر إيميلاً من القائمة لعرض رسائله.</li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <script>
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSZh5rKmpGeF8jEg1oJMME4rN9ftTr3VY",
+            authDomain: "chatsam333-b049e.firebaseapp.com",
+            databaseURL: "https://chatsam333-b049e-default-rtdb.firebaseio.com",
+            projectId: "chatsam333-b049e",
+            storageBucket: "chatsam333-b049e.firebasestorage.app",
+            messagingSenderId: "109894176505",
+            appId: "1:109894176505:web:996c6082fd7b6cac615c28"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let currentEmail = null;
+        let emailsRef = database.ref('emails');
+
+        // دالة لإنشاء إيميل عشوائي
+        function generateRandomEmail() {
+            const randomString = Math.random().toString(36).substring(2, 10);
+            const domain = "chatsam333-temp.com"; // استخدم نطاقاً وهمياً ثابتاً
+            return `${randomString}@${domain}`;
+        }
+
+        // دالة لإنشاء قائمة من الإيميلات وعرضها
+        function generateEmails() {
+            const count = parseInt(document.getElementById('emailCount').value) || 50;
+            const emailListUl = document.getElementById('emailList');
+            emailListUl.innerHTML = ''; // تفريغ القائمة الحالية
+
+            for (let i = 0; i < count; i++) {
+                const email = generateRandomEmail();
+                const li = document.createElement('li');
+                
+                const emailSpan = document.createElement('span');
+                emailSpan.className = 'email-address';
+                emailSpan.textContent = email;
+                emailSpan.onclick = () => viewInbox(email); // عند الضغط على الإيميل، عرض صندوق الوارد الخاص به
+
+                const copyButton = document.createElement('button');
+                copyButton.className = 'copy-btn';
+                copyButton.textContent = 'نسخ';
+                copyButton.onclick = (event) => {
+                    event.stopPropagation(); // منع انتقال الحدث إلى العنصر الأب (li)
+                    copyToClipboard(email);
+                };
+
+                li.appendChild(emailSpan);
+                li.appendChild(copyButton);
+                emailListUl.appendChild(li);
+            }
+        }
+
+        // دالة لنسخ النص إلى الحافظة
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // يمكنك تغيير الـ alert إلى رسالة أنيق
+                console.log(`تم نسخ الإيميل: ${text}`);
+            }).catch(err => {
+                console.error('فشل في نسخ النص: ', err);
+            });
+        }
+
+        // دالة لعرض صندوق الوارد الخاص بإيميل معين
+        function viewInbox(email) {
+            currentEmail = email;
+            const inboxHeader = document.getElementById('inboxHeader');
+            const inboxMessagesUl = document.getElementById('inboxMessages');
+
+            inboxHeader.textContent = `صندوق الوارد لـ: ${email}`;
+            inboxMessagesUl.innerHTML = ''; // تفريغ الرسائل القديمة
+
+            // الاستماع للتغييرات على هذا الإيميل في قاعدة البيانات
+            emailsRef.child(email).on('value', (snapshot) => {
+                inboxMessagesUl.innerHTML = ''; // تفريغ لإعادة البناء
+                const messages = snapshot.val();
+                if (!messages) {
+                    inboxMessagesUl.innerHTML = '<li class="empty-state">لا توجد رسائل في هذا الصندوق.</li>';
+                    return;
+                }
+
+                // تحويل الكائن إلى مصفوفة وترتيبها حسب الوقت
+                const messagesArray = Object.keys(messages).map(key => ({
+                    id: key,
+                    ...messages[key]
+                })).sort((a, b) => b.timestamp - a.timestamp);
+
+                messagesArray.forEach(msg => {
+                    const li = document.createElement('li');
+                    const date = new Date(msg.timestamp).toLocaleString('ar-EG');
+                    li.innerHTML = `
+                        <strong>من: ${msg.from}</strong>
+                        <strong>الموضوع: ${msg.subject}</strong>
+                        <div class="message-body">${msg.body}</div>
+                        <small style="color:#999;">${date}</small>
+                    `;
+                    inboxMessagesUl.appendChild(li);
+                });
+            });
+        }
+
+        // --- عند تحميل الصفحة ---
+        window.onload = function() {
+            // 1. إنشاء قائمة من الإيميلات
+            generateEmails();
+        };
+    </script>
+
+</body>
+</html>
